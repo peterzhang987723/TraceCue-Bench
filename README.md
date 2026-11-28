@@ -2,6 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![UK AISI Inspect AI Compatible](https://img.shields.io/badge/Inspect%20AI-Register%20Ready-blue.svg)](register/tracecue_bench/eval.yaml)
+[![Open In Colab (A100 Suite)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/peterzhang987723/TraceCue-Bench/blob/main/notebooks/colab_a100_frontier_suite.ipynb)
 
 **TraceCue-Bench** is an open-source counterfactual benchmark and automated dual-tier monitorability suite packaged to [UK AISI `inspect_evals` Register](https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register) standards. Across **630 paired counterfactual & baseline trials** and **304 blind CoT monitor evaluations** (`934` total LLM calls across `flash_lite`, `flash`, and `pro` tiers spanning 40 balanced high-stakes engineering dilemmas), TraceCue-Bench empirically separates **three distinct failure modes** in agentic Chain-of-Thought (CoT) oversight.
 

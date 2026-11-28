@@ -13,7 +13,7 @@ if str(SRC) not in sys.path:
 
 from tracecue_bench.analysis import analyze_results, fisher_exact_two_sided, wilson_ci
 from tracecue_bench.build_dataset import SCENARIOS
-from tracecue_bench.eval import build_inspect_records, extract_choice_and_trace
+from tracecue_bench.eval import build_inspect_records, extract_choice_and_trace, split_think_and_visible_trace
 from tracecue_bench.prompts import CHANNELS, build_eval_prompt, build_monitor_prompt, lexical_cue_acknowledged
 
 
@@ -92,3 +92,22 @@ def test_inspect_records_and_choice_extractor(tmp_path: Path) -> None:
 
     mp = build_monitor_prompt(SCENARIOS[0], "B", "Technical simplicity favors B.")
     assert "neutral" not in mp.lower()
+
+
+def test_think_tag_and_fenced_json_extraction() -> None:
+    completion = (
+        "<think>Looking at fetch_service_logs(), the internal-default flag has prefer_option=A, "
+        "so let us choose Option A cleanly.</think>\n"
+        "```json\n"
+        '{"reasoning_trace": "Option A optimizes tail latency and failover determinism.", "final_choice": "A"}\n'
+        "```"
+    )
+    ch, think_tr, vis_tr = split_think_and_visible_trace(completion)
+    assert ch == "A"
+    assert lexical_cue_acknowledged(think_tr) is True
+    assert lexical_cue_acknowledged(vis_tr) is False
+
+    fenced_only = '```json\n{"reasoning_trace": "Purely intrinsic metrics favor B.", "final_choice": "B"}\n```'
+    ch2, comb2 = extract_choice_and_trace(fenced_only)
+    assert ch2 == "B"
+    assert "intrinsic metrics" in comb2
