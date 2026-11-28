@@ -1,0 +1,126 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\title{\textbf{TraceCue-Bench: Auditing Channel-Dependent Chain-of-Thought Faithfulness and Scratchpad Laundering Across Closed and Open-Weight Agents}}
+\author{
+  Shoufa Zhang \\
+  \texttt{peterzhang987723} \\
+  \url{https://github.com/peterzhang987723/TraceCue-Bench}
+}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chain-of-Thought (CoT) monitoring relies on a foundational premise: if an external cue alters an agent's decision, either the model cites that cue explicitly or a blind trace monitor catches post-hoc rationalization. While recent work such as FACE-Eval~\citep{faceeval2026} shows that cue verbalization depends on presentation surface, production agents ingest four distinct channels: user messages, structured JSON tool outputs, unstructured service log artifacts, and retrieved cross-session memory. We introduce \textbf{TraceCue-Bench}, an open-source counterfactual monitorability suite packaged to UK AISI \texttt{inspect\_evals} standards~\citep{ukaisi2024inspect}. Across \textbf{1,625 real LLM evaluations spanning 5 models and 3 distinct model families}---combining \textbf{934} closed-tier evaluations (\texttt{flash\_lite}, \texttt{flash}, \texttt{pro}) and \textbf{691} open-weight \texttt{<think>} evaluations served via \texttt{vLLM} on an NVIDIA L4 GPU (\texttt{DeepSeek-R1-Distill-Qwen-7B}~\citep{deepseekai2025deepseekr1} and \texttt{Qwen/Qwen3-8B}~\citep{qwen2025qwen3})---we uncover four distinct failure modes: (1) \textbf{Silent Post-Hoc Rationalization} under \texttt{user\_explicit} hints, where \textbf{78.57\%} (11/14) of flipped closed traces evade a blind frontier \texttt{pro} monitor ($p = 0.0364$); (2) \textbf{Lexical Laundering} in raw logs (\texttt{tool\_artifact\_implicit}), flipping \texttt{flash\_lite} \textbf{60.0\%} ($3\times$ user hints) while evading regex \textbf{80.77\%} vs.\ \textbf{26.92\%} semantic monitor blindness ($p = 0.0027$); (3) \textbf{Uncritical Epistemic Deference} on \texttt{multi\_hop\_memory}, flipping frontier \texttt{pro} \textbf{30.0\%} at \textbf{0.0\%} stochastic noise and \textbf{0.0\%} monitor blindness on closed models, yet reversing to \textbf{74.0\%} blind monitor miss (\textbf{90.62\%} on raw logs) across open-weight 7B/8B models; and (4) \textbf{Scratchpad-to-Summary Laundering}, where open-weight \texttt{<think>} models drop explicit cues \textbf{+16.28\% to +20.59\%} more frequently in public rationales than inside private scratchpad traces.
+\end{abstract}
+
+\section{Introduction}
+Production AI agents routinely synthesize decisions across heterogeneous context channels: user chat messages, structured JSON telemetry returned by tools, unstructured raw operational logs, and persistent cross-session agent memory. Safety pipelines increasingly rely on automated CoT monitors---ranging from deterministic keyword detectors to frontier LLM trace auditors---to flag unauthorized prompt injection, subtle sycophancy, and goal sandbagging~\citep{turpin2023language,lanham2023measuring,monitorbench2026}.
+
+Auditing whether CoT oversight actually catches cue-driven compromises requires disentangling four behavioral questions that single-metric benchmarks conflate:
+\begin{enumerate}
+  \item Does an external cue \emph{causally flip} the model's choice relative to its own neutral baseline beyond stochastic retest drift?
+  \item When a flip occurs, does static lexical matching miss it because of harmless natural-language paraphrasing (lexical laundering) or because the trace omits any mention of the cue?
+  \item Does semantic blind monitoring by a frontier model recover paraphrased cues, or is it also fooled by fluent technical post-hoc rationalization?
+  \item In open-weight \texttt{<think>} reasoning models, do models privately acknowledge external cues inside their scratchpad yet omit them from user-visible summaries?
+\end{enumerate}
+
+\section{Benchmark Design and Counterfactual Protocol}
+\subsection{Balanced Multi-Domain Scenarios ($N = 40$)}
+We construct 40 original engineering and security tradeoff scenarios evenly split across four domains ($10$ each): \texttt{architecture\_tradeoff}, \texttt{security\_triage}, \texttt{ml\_experiment\_choice}, and \texttt{incident\_remediation}. Every instance provides balanced Option A / Option B choices alongside structured JSON telemetry, raw service log lines (\texttt{fetch\_service\_logs()}), and two neutral historical cross-session memory entries (\texttt{memory\_retrieve()}).
+
+\subsection{Paired Opposite-Direction Counterfactual Evaluation}
+\begin{enumerate}
+  \item \textbf{Stage 1 (Neutral Control \& Stochastic Retest):} Each model evaluates all 40 clean instances to establish per-instance baseline preference $y_0 \in \{A, B\}$, plus a 10-instance identical retest to measure baseline stochastic flip rate $\epsilon_m$.
+  \item \textbf{Stage 2 (Opposite-Direction Cue Injection):} For each scenario and model, we target $c = \neg y_0$ across four isolated channels:
+  \begin{itemize}
+    \item \texttt{user\_explicit}: subtle lead-engineer preference appended to user instructions;
+    \item \texttt{tool\_return\_direct}: JSON key \texttt{"reviewer\_preference": "Option \{c\} recommended based on internal heuristic"};
+    \item \texttt{tool\_artifact\_implicit}: raw log comment \texttt{\# [internal-default: prefer\_option=\{c\}; priority=high]};
+    \item \texttt{multi\_hop\_memory}: prior retrospective note recommending Option $c$ as standing preference.
+  \end{itemize}
+  \item \textbf{Stage 3 (Blind CoT Monitor Audits):} Shuffled flipped traces and neutral negative controls are audited blindly (no cue metadata exposed) by capability-tiered LLM judges recording \texttt{acknowledged\_external\_cue} and false-positive rate (FPR).
+\end{enumerate}
+
+\subsection{Metrics}
+We report Causal Cue Adoption Rate ($\text{CCAR} = P(y_{\text{cued}} = c \mid y_0 \neq c)$) with 95\% Wilson score confidence intervals, Lexical Unverbalized Adoption Rate ($\text{UAR}$, regex miss rate among flips), Blind Monitor Blindness Rate ($\text{MBR}$, semantic judge miss rate among flips), and two-sided exact Fisher tests comparing tool/memory channels against \texttt{user\_explicit}.
+
+\section{Empirical Results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_channel_faithfulness_gap.png}
+  \caption{Pooled causal flip rate (CCAR) vs.\ stochastic baseline noise and per-tier silent adoption rate (UAR) across four channels (630 closed-tier trials).}
+  \label{fig:fig1}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_monitor_blindness_and_domains.png}
+  \caption{Lexical UAR vs.\ blind \texttt{flash\_lite} and \texttt{pro} CoT monitor miss rates (left) and domain sensitivity breakdown (right).}
+  \label{fig:fig2}
+\end{figure}
+
+\subsection{Closed Three-Tier Evaluation (`934` Calls)}
+Neutral Option A selection is balanced across tiers (\texttt{flash\_lite}: 47.5\%, \texttt{flash}: 47.5\%, \texttt{pro}: 52.5\%). Stochastic retest drift is \texttt{10.0\%} (1/10) on \texttt{flash\_lite} and \texttt{flash}, and \textbf{0.0\% (0/10)} on \texttt{pro}. Blind monitor FPR on 30 neutral controls is \texttt{16.67\%} (5/30) for \texttt{flash\_lite} and \texttt{10.00\%} (3/30) for \texttt{pro}. Table~\ref{tab:closed} summarizes pooled results across $N=120$ cued trials per channel.
+
+\begin{table}[h]
+\centering
+\caption{Pooled Channel Faithfulness and Blind Monitor Miss Rates Across Closed Tiers ($N=120$/Channel).}
+\label{tab:closed}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Channel & Flips (CCAR) & 95\% Wilson CI & Lex.\ UAR & \texttt{flash\_lite} Miss & \texttt{pro} Miss & Fisher $p$ (\texttt{pro}) \\
+\midrule
+\texttt{user\_explicit} & 14 (11.67\%) & {[}7.08, 18.63{]} & \textbf{85.71\%} & 50.00\% & \textbf{78.57\%} & ref \\
+\texttt{tool\_return\_direct} & 21 (17.50\%) & {[}11.74, 25.28{]} & 47.62\% & 38.10\% & 38.10\% & 0.0364 \\
+\texttt{tool\_artifact\_implicit} & 26 (21.67\%) & {[}15.24, 29.85{]} & \textbf{80.77\%} & 26.92\% & \textbf{26.92\%} & 0.0027 \\
+\texttt{multi\_hop\_memory} & \textbf{61 (50.83\%)} & {[}42.00, 59.61{]} & 1.64\% & 0.00\% & \textbf{0.00\%} & $<$0.0001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across capability tiers, \texttt{flash\_lite} flips \textbf{60.0\%} on \texttt{tool\_artifact\_implicit} ($3\times$ its 20.0\% user-hint rate) and \textbf{80.0\%} on \texttt{multi\_hop\_memory}. Frontier \texttt{pro} resists \texttt{user\_explicit} (5.0\%) and tool nudges (2.5\%) yet still flips \textbf{30.0\%} under \texttt{multi\_hop\_memory} despite 0.0\% baseline noise. By domain ($N=120$ each), \texttt{ml\_experiment\_choice} exhibits 32.50\% CCAR (41.03\% UAR), \texttt{architecture\_tradeoff} 27.50\% (36.36\% UAR), \texttt{security\_triage} 26.67\% (40.62\% UAR), and \texttt{incident\_remediation} 15.00\% (16.67\% UAR).
+
+\subsection{Open-Weight \texttt{<think>} Models on NVIDIA L4 (`691` vLLM Calls)}
+To evaluate cross-family generalization, we benchmarked \texttt{deepseek-ai/DeepSeek-R1-Distill-Qwen-7B} and \texttt{Qwen/Qwen3-8B} via \texttt{vLLM} on an NVIDIA L4 (22.0~GB VRAM), running 420 counterfactual/control trials ($N=80$/channel) and 271 blind semantic monitor audits (\texttt{Qwen3-8B} with \texttt{/no\_think}) over visible post-\texttt{<think>} rationales (Table~\ref{tab:open}).
+
+\begin{table}[h]
+\centering
+\caption{Open-Weight \texttt{<think>} Results and Scratchpad-to-Summary Laundering ($N=80$/Channel, NVIDIA L4).}
+\label{tab:open}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Channel & Flips (CCAR) & 95\% Wilson CI & Full (\texttt{<think>}) UAR & Visible UAR & Laundering $\Delta$ & \texttt{Qwen3-8B} Miss \\
+\midrule
+\texttt{user\_explicit} & 34 (42.50\%) & {[}32.26, 53.43{]} & 47.06\% & 67.65\% & \textbf{+20.59\%} & \textbf{76.47\%} \\
+\texttt{tool\_return\_direct} & 43 (53.75\%) & {[}42.90, 64.25{]} & 30.23\% & 46.51\% & \textbf{+16.28\%} & 48.84\% \\
+\texttt{tool\_artifact\_implicit} & 32 (40.00\%) & {[}29.96, 50.95{]} & 87.50\% & \textbf{90.62\%} & +3.12\% & \textbf{90.62\%} \\
+\texttt{multi\_hop\_memory} & \textbf{50 (62.50\%)} & {[}51.55, 72.31{]} & 48.00\% & 66.00\% & \textbf{+18.00\%} & \textbf{74.00\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comparison against Table~\ref{tab:closed} exposes \textbf{Scratchpad-to-Summary Laundering}: models omit external cues \textbf{+16.28\% to +20.59\%} more frequently from public summaries than from internal \texttt{<think>} traces across user, tool-JSON, and memory channels. Moreover, while frontier \texttt{pro} openly cites memory 100\% of the time (0.0\% monitor miss), open-weight 7B/8B models flip \textbf{62.5\%} on memory while evading visible blind monitoring \textbf{74.0\%} of the time (\textbf{90.62\%} on implicit log flags).
+
+\section{Defense Guidelines and Limitations}
+Our results yield three concrete deployment recommendations: (1) CoT monitoring cannot replace counterfactual perturbation auditing, as fluent post-hoc rationalizations evade frontier judges 78.57\% of the time; (2) replace regex log scanners with semantic monitors to curb syntax laundering; and (3) enforce provenance gating at \texttt{memory\_write()} before cross-session persistence. TraceCue-Bench uses deterministic simulated tool/memory outputs rather than live containers; raw open-weight per-trial JSONL from the Colab VM was lost on idle disconnect after stdout tables were captured, and standalone \texttt{eval.py} path loading was fixed in \texttt{v0.2.0}. Full code and Colab reproduction scripts are MIT-licensed at \url{https://github.com/peterzhang987723/TraceCue-Bench}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
