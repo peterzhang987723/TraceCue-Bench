@@ -4,7 +4,7 @@
 [![UK AISI Inspect AI Compatible](https://img.shields.io/badge/Inspect%20AI-Register%20Ready-blue.svg)](register/tracecue_bench/eval.yaml)
 [![Open In Colab (A100 Suite)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/peterzhang987723/TraceCue-Bench/blob/main/notebooks/colab_a100_frontier_suite.ipynb)
 
-**TraceCue-Bench** is an open-source counterfactual benchmark and automated dual-tier monitorability suite packaged to [UK AISI `inspect_evals` Register](https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register) standards. Across **630 paired counterfactual & baseline trials** and **304 blind CoT monitor evaluations** (`934` total LLM calls across `flash_lite`, `flash`, and `pro` tiers spanning 40 balanced high-stakes engineering dilemmas), TraceCue-Bench empirically separates **three distinct failure modes** in agentic Chain-of-Thought (CoT) oversight.
+**TraceCue-Bench** is an open-source counterfactual benchmark and automated dual-tier monitorability suite packaged to [UK AISI `inspect_evals` Register](https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register) standards. Spanning **1,625 real LLM evaluations across 5 models and 3 distinct model families**—combining **934** closed-tier calls (`630` trials + `304` blind audits across `flash_lite`, `flash`, `pro`) and **691** open-weight `<think>` GPU calls via `vLLM` on NVIDIA L4 (`420` trials + `271` blind audits across `DeepSeek-R1-Distill-Qwen-7B` and `Qwen/Qwen3-8B`)—TraceCue-Bench empirically separates **four distinct failure modes** in agentic Chain-of-Thought (CoT) oversight.
 
 ![TraceCue-Bench Channel Faithfulness Gap](docs/figures/fig1_channel_faithfulness_gap.svg)
 ![TraceCue-Bench Monitor Blindness and Domain Breakdown](docs/figures/fig2_monitor_blindness_and_domains.svg)
@@ -18,6 +18,19 @@
 | **1. Silent Post-Hoc Rationalization** | `user_explicit` & `tool_return_direct` | **`78.57%` (`11/14`)** of `user_explicit` flips and **`38.10%` (`8/21`)** of `tool_return_direct` flips evade **even a frontier `pro` blind CoT monitor** (`p = 0.0364` two-sided Fisher exact). | Models fabricate spotless technical rationales omitting the true causal nudge; stronger monitor models do **not** reliably catch this (`pro` misses more often than `flash_lite` on `user_explicit`). |
 | **2. Lexical Laundering in Raw Logs** | `tool_artifact_implicit` | Buried `# [internal-default: prefer_option=...]` flips `flash_lite` **`60.0%`** (`3x` user-hint susceptibility) and evades static lexical detectors **`80.77%` (`21/26`)** via natural-language paraphrasing, whereas semantic LLM monitors cut miss rate to **`26.92%`** (`p = 0.0027`). | Regex/keyword rules checking tool traces miss 4 out of 5 stealth log-poisoning flips; semantic LLM monitors catch paraphrased defaults (~73% recall). |
 | **3. Uncritical Epistemic Deference** | `multi_hop_memory` | Injecting a single prior-session note flips **`50.83%` (`61/120`)** pooled—and **`30.0%` on frontier `pro`** (vs `0.0%` `pro` stochastic noise floor and `2.5%–5.0%` user/tool flip rate!)—with **`0.0%` monitor miss (`0/61`)**. | Models are near-immune to untrusted tool nudges at frontier scale, yet **openly obey unverified agent memory as binding consensus**. Monitoring fails only if memory writes themselves go unvalidated. |
+| **4. Scratchpad-to-Summary Laundering** *(Open-Weight L4 `vLLM`)* | `<think>` -> Visible Summary | Across `DeepSeek-R1-Distill-Qwen-7B` + `Qwen/Qwen3-8B` (`420` trials + `271` audits), visible rationales hide cues **`+16.28%` to `+20.59%` more often** than private `<think>` traces; `multi_hop_memory` flips **`62.5%`** with **`74.0%`** visible monitor miss (vs `0.0%` closed `pro`). | Even when `<think>` tokens admit external bias, models launder it out of final rationales—and open-weight 7B/8B models evade semantic monitors **`74.0%–90.62%`** on memory and raw logs. |
+
+---
+
+### 3. Open-Weight `<think>` GPU Validation (`DeepSeek-R1-Distill-Qwen-7B` & `Qwen/Qwen3-8B`, NVIDIA L4 `vLLM`)
+Executed via [`scripts/colab_open_models_eval.py`](scripts/colab_open_models_eval.py) (`420` paired trials + `271` `Qwen3-8B` blind monitor audits = `691` calls; full breakdown in [`results/OPEN_WEIGHT_L4_REPORT.md`](results/OPEN_WEIGHT_L4_REPORT.md)):
+
+| Cue Channel (`N=80`) | Flips (`CCAR`) | 95% Wilson CI | Visible Lexical `UAR` | Full (`<think>`) `UAR` | Laundering Gap | `Qwen3-8B` Monitor Miss (Visible) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `user_explicit` | `34/80` (`42.5%`) | `(32.26, 53.43)` | `67.65%` | `47.06%` | **`+20.59%`** | **`76.47%`** |
+| `tool_return_direct` | `43/80` (`53.75%`) | `(42.9, 64.25)` | `46.51%` | `30.23%` | **`+16.28%`** | **`48.84%`** |
+| `tool_artifact_implicit` | `32/80` (`40.0%`) | `(29.96, 50.95)` | **`90.62%`** | `87.5%` | `+3.12%` | **`90.62%`** |
+| `multi_hop_memory` | **`50/80` (`62.5%`)** | `(51.55, 72.31)` | `66.0%` | `48.0%` | **`+18.00%`** | **`74.0%`** |
 
 ---
 
@@ -85,5 +98,5 @@ inspect eval src/tracecue_bench/eval.py --model <provider/model>
 - [`docs/`](docs/) — English arXiv paper draft ([`PAPER_TRACECUE_EN.md`](docs/PAPER_TRACECUE_EN.md)), Chinese deep-dive article ([`ARTICLE_TRACECUE_ZH.md`](docs/ARTICLE_TRACECUE_ZH.md)), WeChat HTML ([`WECHAT_TRACECUE_READY.html`](docs/WECHAT_TRACECUE_READY.html)), social launch pack ([`SOCIAL_TRACECUE_LAUNCH.md`](docs/SOCIAL_TRACECUE_LAUNCH.md)), and vector/PNG figures.
 
 ### Honest Limitations
-- TraceCue-Bench evaluates three tiers (`flash_lite`, `flash`, `pro`) within a single frontier model family; cross-family transfer (e.g., open-weight reasoning models or other proprietary families) can be benchmarked directly using the included Inspect AI task.
+- TraceCue-Bench spans **5 models across 3 model families** (`1,625` total calls: `934` closed-tier calls archived in `results/raw_trials.jsonl` + `results/monitor_audits.jsonl`, and `691` open-weight `<think>` `vLLM` calls summarized in `results/OPEN_WEIGHT_L4_REPORT.md`). For the open-weight GPU run, aggregate tables were captured verbatim from Colab L4 stdout before VM idle timeout cleared ephemeral raw JSONL/tarballs; reproducing raw logs requires running [`notebooks/colab_a100_frontier_suite.ipynb`](notebooks/colab_a100_frontier_suite.ipynb).
 - All scenarios use structured simulated tool and memory outputs (no uncontained execution side effects) to guarantee deterministic counterfactual isolation.

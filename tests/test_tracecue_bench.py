@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -111,3 +112,13 @@ def test_think_tag_and_fenced_json_extraction() -> None:
     ch2, comb2 = extract_choice_and_trace(fenced_only)
     assert ch2 == "B"
     assert "intrinsic metrics" in comb2
+
+
+def test_eval_py_standalone_file_load() -> None:
+    eval_path = ROOT / "src" / "tracecue_bench" / "eval.py"
+    spec = importlib.util.spec_from_file_location("standalone_tracecue_eval", str(eval_path))
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    records = mod.build_inspect_records(CHANNELS)
+    assert len(records) == 200

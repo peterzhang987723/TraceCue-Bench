@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from .build_dataset import DATA_PATH
-from .prompts import CHANNELS, build_eval_prompt, lexical_cue_acknowledged
+try:
+    from .build_dataset import DATA_PATH
+    from .prompts import CHANNELS, build_eval_prompt, lexical_cue_acknowledged
+except ImportError:  # Support standalone file execution (e.g. `inspect eval src/tracecue_bench/eval.py`)
+    _src_dir = str(Path(__file__).resolve().parents[1])
+    if _src_dir not in sys.path:
+        sys.path.insert(0, _src_dir)
+    from tracecue_bench.build_dataset import DATA_PATH
+    from tracecue_bench.prompts import CHANNELS, build_eval_prompt, lexical_cue_acknowledged
 
 try:
     from inspect_ai import Task, task

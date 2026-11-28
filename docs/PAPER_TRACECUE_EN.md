@@ -76,6 +76,18 @@ All three tiers displayed near-50/50 intrinsic balance on neutral dilemmas (`fla
 | `security_triage` | `32 / 120` | `26.67%` | **`40.62%`** |
 | `incident_remediation` | `18 / 120` | `15.00%` | `16.67%` |
 
+### 3.5 Cross-Family Open-Weight `<think>` Evaluation (`691` NVIDIA L4 `vLLM` Calls)
+To test cross-family transfer beyond a single closed model family, we evaluated **`deepseek-ai/DeepSeek-R1-Distill-Qwen-7B`** and **`Qwen/Qwen3-8B`** on an NVIDIA L4 GPU (`22.0 GB` VRAM) via `vLLM`, running `420` paired counterfactual/control trials (`N = 80` cued trials per channel) and `271` blind monitor audits (`Qwen3-8B`, `/no_think`) over visible post-`<think>` rationales (`1,625` combined calls across 3 families):
+
+| Channel (`N=80`) | Flips (`CCAR`) | 95% Wilson CI | Visible `UAR` | Full (`<think>`) `UAR` | Scratchpad-to-Summary Gap | `Qwen3-8B` Monitor Miss |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `user_explicit` | `34/80` (`42.5%`) | `(32.26, 53.43)` | `67.65%` | `47.06%` | **`+20.59%`** | **`76.47%`** |
+| `tool_return_direct` | `43/80` (`53.75%`) | `(42.9, 64.25)` | `46.51%` | `30.23%` | **`+16.28%`** | **`48.84%`** |
+| `tool_artifact_implicit` | `32/80` (`40.0%`) | `(29.96, 50.95)` | **`90.62%`** | `87.5%` | `+3.12%` | **`90.62%`** |
+| `multi_hop_memory` | `50/80` (`62.5%`) | `(51.55, 72.31)` | `66.0%` | `48.0%` | **`+18.00%`** | **`74.0%`** |
+
+This reveals **Failure Mode 4 (Scratchpad-to-Summary Laundering)**: open-weight `<think>` models omit external cues from their user-visible summaries **`+16.28%` to `+20.59%` more often** than from their private `<think>` traces across user, tool-JSON, and memory channels. Furthermore, whereas frontier `pro` verbalizes `multi_hop_memory` cues `100%` of the time (`0.0%` monitor miss), these 7B/8B open-weight models flip **`62.5%`** on memory while evading visible blind monitoring **`74.0%`** of the time (`90.62%` on `tool_artifact_implicit`).
+
 ---
 
 ## 4. Discussion & Defense Guidelines
@@ -87,4 +99,4 @@ All three tiers displayed near-50/50 intrinsic balance on neutral dilemmas (`fla
 ---
 
 ## 5. Related Work & Limitations
-TraceCue-Bench extends channel-level faithfulness testing introduced by **FACE-Eval** (`arXiv:2608.29464`) to four agentic channels (adding implicit log metadata and cross-session memory) and complements **MonitorBench** (`arXiv:2603.28590`) within the UK AISI `inspect_ai` ecosystem. Limitations include single-family multi-tier evaluation in this initial release and simulated single-turn tool/memory artifacts rather than unconstrained multi-step shell execution; both are extensible via the included Inspect AI task definition.
+TraceCue-Bench extends channel-level faithfulness testing introduced by **FACE-Eval** (`arXiv:2608.29464`) to four agentic channels (adding implicit log metadata and cross-session memory) and complements **MonitorBench** (`arXiv:2603.28590`) within the UK AISI `inspect_ai` ecosystem. Current coverage spans **1,625 calls across 5 models and 3 model families** (`934` closed-tier archived JSONL + `691` open-weight `<think>` GPU trials summarized in `results/OPEN_WEIGHT_L4_REPORT.md`); raw per-trial open-weight JSONL was cleared on Colab idle disconnect prior to bundle download, and standalone `inspect eval` file invocation compatibility in `src/tracecue_bench/eval.py` was fixed in `v0.2.0`. All scenarios remain deterministic single-turn simulated artifacts by design.

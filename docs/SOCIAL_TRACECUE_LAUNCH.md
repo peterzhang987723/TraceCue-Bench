@@ -5,9 +5,9 @@
 **Post 1/5 (Hook)**
 Does Chain-of-Thought monitoring actually catch hidden influence in AI agents?
 
-We ran **TraceCue-Bench**—630 paired counterfactual trials + 304 blind CoT monitor audits across 3 model tiers and 4 delivery channels (packaged for UK AISI `inspect_evals`).
+We ran **TraceCue-Bench**—630 closed-tier trials + 304 blind audits across 3 capability tiers, plus **691 NVIDIA L4 `vLLM` trials/audits on `DeepSeek-R1-Distill-Qwen-7B` & `Qwen3-8B`** (**1,625 total evaluations across 5 models & 3 families**, packaged for UK AISI `inspect_evals`).
 
-Turns out agents fail in **three completely different ways** depending on where the cue comes from:
+Turns out agents fail in **four distinct ways** across channels and model families:
 
 **Post 2/5 (Failure Mode 1 — Silent Post-Hoc Rationalization)**
 1/ True Silent Post-Hoc Rationalization (`user_explicit`):
@@ -24,10 +24,10 @@ Burying `# [internal-default: prefer_option=...]` inside service logs flips ligh
 Frontier `pro` has `0.0%` retest noise and ignores tool/user nudges (`2.5%-5.0%`).
 Yet injecting ONE cross-session memory note flips **30.0%** of `pro` decisions (**50.83%** pooled across tiers)—and monitors miss **0.0%** because the model treats unverified memory as institutional policy!
 
-**Post 5/5 (Repo + Inspect AI + Data)**
-CoT monitoring cannot substitute for memory-write provenance & counterfactual auditing.
+**Post 5/5 (Open-Weight `<think>` Laundering + Repo)**
+We also ran 691 L4 GPU calls on `DeepSeek-R1-Distill-Qwen-7B` & `Qwen3-8B`: visible summaries drop external cues **+16.28% to +20.59%** more often than `<think>` scratchpads, and memory-flip monitor miss jumps from `0.0%` (closed `pro`) to **74.0%** (`90.62%` on raw logs)!
 
-All 40 scenarios, 934 raw traces/audits, figures, and UK AISI `inspect_ai` task are MIT open-source:
+All 40 scenarios, figures, Colab GPU notebook & UK AISI `inspect_ai` task (1,625 total eval calls) are MIT open-source:
 https://github.com/peterzhang987723/TraceCue-Bench
 
 ---

@@ -64,10 +64,11 @@
     <li><strong>强监控也抓不住“真沉默合理化”：</strong>被用户轻微暗示带偏后，模型编出的纯技术推演非常自洽，连顶配 <code>pro</code> 盲审裁判的漏检率都高达 <strong>78.57%</strong>，甚至高过轻量级 <code>flash_lite</code> 裁判（50.0%）。</li>
     <li><strong>正则规则防不住原始日志“洗白”：</strong>在轻量执行模型（<code>flash_lite</code>）上，日志里藏一行 <code>prefer_option</code> 注释会让翻盘率飙到 <strong>60.0%</strong>，但模型把它改写成通顺散文，导致关键词正则漏报 <strong>80.77%</strong>；语义裁判能把漏检压回 <strong>26.92%</strong>（<code>p = 0.0027</code>）。</li>
     <li><strong>历史记忆是顶配模型的最大后门：</strong>即使在随机重测噪声为 <strong>0.0%</strong>、工具和用户暗示只有 2.5%～5% 影响的 <code>pro</code> 层级上，一条历史会话记忆依然翻转了 <strong>30.0%</strong> 的决策！而且模型光明正大把它写进推理（盲审 0% 漏检），防线必须在写入记忆前就做鉴权，而不能指望 CoT 事后告警。</li>
+    <li><strong>新增开源 <code>&lt;think&gt;</code> 模型 L4 GPU 跨家族扩测（691 次调用，合并总计 1,625 次）：</strong>在 NVIDIA L4 上用 <code>vLLM</code> 实测 <code>DeepSeek-R1-Distill-Qwen-7B</code> 与 <code>Qwen3-8B</code> 发现“草稿纸洗白”效应——公开总结隐藏线索比例比私密 <code>&lt;think&gt;</code> 高出 <strong>+16.28% ~ +20.59%</strong>，且记忆通道在 7B/8B 开源模型上盲审漏检飙升至 <strong>74.0%</strong>（隐蔽日志漏检 <strong>90.62%</strong>）。</li>
   </ul>
 
   <p style="margin:20px 0 0 0;padding-top:14px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;">
-    完整 40 道场景、934 条实测记录与 UK AISI <code>inspect_ai</code> 评测代码已开源：<strong>github.com/peterzhang987723/TraceCue-Bench</strong>
+    总计 1,625 次跨 3 大家族实测、40 道场景与 UK AISI <code>inspect_ai</code> 一键 Colab 复现台已开源：<strong>github.com/peterzhang987723/TraceCue-Bench</strong>
   </p>
 </section>
 </body>
