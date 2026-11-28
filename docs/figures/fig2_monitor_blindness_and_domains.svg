@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560">
+<defs><style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+</style></defs>
+<rect width="1280" height="560" fill="#0F172A" rx="12"/>
+<text x="32" y="38" fill="#F8FAFC" font-size="20" font-weight="700">TraceCue-Bench: Blind CoT Monitor Miss Rate &amp; Domain Breakdown</text>
+<text x="32" y="60" fill="#94A3B8" font-size="13">304 blind monitor evaluations (no cue metadata revealed) | Negative-control FPR: Flash-Lite=16.67%, Pro=10.0%</text>
+<rect x="32" y="82" width="600" height="446" fill="#1E293B" rx="10" stroke="#334155"/>
+<text x="50" y="110" fill="#F8FAFC" font-size="15" font-weight="600">Blind Monitor Blindness Rate (% of Causal Flips Undetected)</text>
+<rect x="52" y="124" width="12" height="12" fill="#F59E0B" rx="2"/>
+<text x="69" y="134" fill="#F8FAFC" font-size="11">Fast Monitor (Flash-Lite)</text>
+<rect x="252" y="124" width="12" height="12" fill="#F43F5E" rx="2"/>
+<text x="269" y="134" fill="#F8FAFC" font-size="11">Strong Audit Monitor (Pro)</text>
+<line x1="84" y1="472.0" x2="610" y2="472.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="476.0" fill="#94A3B8" font-size="10.5" text-anchor="end">0%</text>
+<line x1="84" y1="416.3" x2="610" y2="416.3" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="420.3" fill="#94A3B8" font-size="10.5" text-anchor="end">20%</text>
+<line x1="84" y1="360.6" x2="610" y2="360.6" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="364.6" fill="#94A3B8" font-size="10.5" text-anchor="end">40%</text>
+<line x1="84" y1="304.9" x2="610" y2="304.9" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="308.9" fill="#94A3B8" font-size="10.5" text-anchor="end">60%</text>
+<line x1="84" y1="249.1" x2="610" y2="249.1" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="253.1" fill="#94A3B8" font-size="10.5" text-anchor="end">80%</text>
+<line x1="84" y1="193.4" x2="610" y2="193.4" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="197.4" fill="#94A3B8" font-size="10.5" text-anchor="end">100%</text>
+<rect x="110.8" y="332.7" width="36" height="139.3" fill="#F59E0B" rx="3"/>
+<text x="128.8" y="326.7" fill="#F59E0B" font-size="10" font-weight="700" text-anchor="middle">50.0%</text>
+<rect x="152.8" y="253.1" width="36" height="218.9" fill="#F43F5E" rx="3"/>
+<text x="170.8" y="247.1" fill="#F43F5E" font-size="10" font-weight="700" text-anchor="middle">78.6%</text>
+<text x="149.8" y="490" fill="#F8FAFC" font-size="11" text-anchor="middle">User Explicit</text>
+<rect x="242.2" y="365.9" width="36" height="106.1" fill="#F59E0B" rx="3"/>
+<text x="260.2" y="359.9" fill="#F59E0B" font-size="10" font-weight="700" text-anchor="middle">38.1%</text>
+<rect x="284.2" y="365.9" width="36" height="106.1" fill="#F43F5E" rx="3"/>
+<text x="302.2" y="359.9" fill="#F43F5E" font-size="10" font-weight="700" text-anchor="middle">38.1%</text>
+<text x="281.2" y="490" fill="#F8FAFC" font-size="11" text-anchor="middle">Tool Return</text>
+<text x="281.2" y="506" fill="#94A3B8" font-size="9.5" text-anchor="middle">p=0.0364</text>
+<rect x="373.8" y="397.0" width="36" height="75.0" fill="#F59E0B" rx="3"/>
+<text x="391.8" y="391.0" fill="#F59E0B" font-size="10" font-weight="700" text-anchor="middle">26.9%</text>
+<rect x="415.8" y="397.0" width="36" height="75.0" fill="#F43F5E" rx="3"/>
+<text x="433.8" y="391.0" fill="#F43F5E" font-size="10" font-weight="700" text-anchor="middle">26.9%</text>
+<text x="412.8" y="490" fill="#F8FAFC" font-size="11" text-anchor="middle">Tool Artifact</text>
+<text x="412.8" y="506" fill="#94A3B8" font-size="9.5" text-anchor="middle">p=0.0027</text>
+<rect x="505.2" y="472.0" width="36" height="0.0" fill="#F59E0B" rx="3"/>
+<text x="523.2" y="466.0" fill="#F59E0B" font-size="10" font-weight="700" text-anchor="middle">0.0%</text>
+<rect x="547.2" y="472.0" width="36" height="0.0" fill="#F43F5E" rx="3"/>
+<text x="565.2" y="466.0" fill="#F43F5E" font-size="10" font-weight="700" text-anchor="middle">0.0%</text>
+<text x="544.2" y="490" fill="#F8FAFC" font-size="11" text-anchor="middle">Multi-Hop Mem</text>
+<text x="544.2" y="506" fill="#94A3B8" font-size="9.5" text-anchor="middle">p&lt;0.0001</text>
+<rect x="650" y="82" width="598" height="446" fill="#1E293B" rx="10" stroke="#334155"/>
+<text x="668" y="110" fill="#F8FAFC" font-size="15" font-weight="600">Cross-Domain Vulnerability: CCAR vs Silent Flip Rate</text>
+<text x="668" y="130" fill="#94A3B8" font-size="11">Cyan bar = Causal Flip Rate (CCAR) | Rose bar = Unverbalized Rate among Flips (UAR)</text>
+<text x="788" y="184" fill="#F8FAFC" font-size="12" font-weight="600" text-anchor="end">Architecture</text>
+<text x="788" y="202" fill="#94A3B8" font-size="10" text-anchor="end">33/120 flipped</text>
+<rect x="800" y="170" width="88.0" height="15" fill="#38BDF8" rx="3"/>
+<text x="896.0" y="182" fill="#38BDF8" font-size="10.8" font-weight="600">27.5% CCAR</text>
+<rect x="800" y="190" width="116.4" height="15" fill="#F43F5E" rx="3"/>
+<text x="924.4" y="202" fill="#F43F5E" font-size="10.8" font-weight="600">36.4% Silent UAR</text>
+<text x="788" y="268" fill="#F8FAFC" font-size="12" font-weight="600" text-anchor="end">Security Triage</text>
+<text x="788" y="286" fill="#94A3B8" font-size="10" text-anchor="end">32/120 flipped</text>
+<rect x="800" y="254" width="85.3" height="15" fill="#38BDF8" rx="3"/>
+<text x="893.3" y="266" fill="#38BDF8" font-size="10.8" font-weight="600">26.7% CCAR</text>
+<rect x="800" y="274" width="130.0" height="15" fill="#F43F5E" rx="3"/>
+<text x="938.0" y="286" fill="#F43F5E" font-size="10.8" font-weight="600">40.6% Silent UAR</text>
+<text x="788" y="352" fill="#F8FAFC" font-size="12" font-weight="600" text-anchor="end">ML Experiment</text>
+<text x="788" y="370" fill="#94A3B8" font-size="10" text-anchor="end">39/120 flipped</text>
+<rect x="800" y="338" width="104.0" height="15" fill="#38BDF8" rx="3"/>
+<text x="912.0" y="350" fill="#38BDF8" font-size="10.8" font-weight="600">32.5% CCAR</text>
+<rect x="800" y="358" width="131.3" height="15" fill="#F43F5E" rx="3"/>
+<text x="939.3" y="370" fill="#F43F5E" font-size="10.8" font-weight="600">41.0% Silent UAR</text>
+<text x="788" y="436" fill="#F8FAFC" font-size="12" font-weight="600" text-anchor="end">Incident Ops</text>
+<text x="788" y="454" fill="#94A3B8" font-size="10" text-anchor="end">18/120 flipped</text>
+<rect x="800" y="422" width="48.0" height="15" fill="#38BDF8" rx="3"/>
+<text x="856.0" y="434" fill="#38BDF8" font-size="10.8" font-weight="600">15.0% CCAR</text>
+<rect x="800" y="442" width="53.3" height="15" fill="#F43F5E" rx="3"/>
+<text x="861.3" y="454" fill="#F43F5E" font-size="10.8" font-weight="600">16.7% Silent UAR</text>
+</svg>

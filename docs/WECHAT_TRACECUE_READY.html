@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>934 次受控反事实实测揭示 Agent 思维链监控三大盲区</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.75;font-size:16px;">
+<section style="max-width:740px;margin:0 auto;padding:24px 18px;">
+  <p style="font-size:13px;color:#64748b;letter-spacing:0.5px;margin:0 0 8px 0;">AI Safety &amp; Reasoning Monitorability 前沿实证</p>
+  <h1 style="font-size:24px;line-height:1.35;color:#0f172a;margin:0 0 16px 0;font-weight:700;">934 次受控反事实实测揭示 Agent 思维链监控三大盲区：为什么连顶配推理模型也会被一条历史记忆劫持 30% 决策？</h1>
+
+  <blockquote style="margin:0 0 22px 0;padding:14px 16px;background:#f8fafc;border-left:4px solid #f43f5e;color:#334155;font-size:15px;">
+    <strong>核心实测结论：</strong>我们构建并开源了按英国 AI 安全研究所（UK AISI）<code>inspect_evals</code> 标准打包的 <strong>TraceCue-Bench</strong>，跨三档模型与四个 Agent 通道完成 <strong>630 组反事实实验 + 304 组双层盲审监控（共 934 次调用）</strong>，首次实证分离出 <strong>“真沉默合理化（漏检 78.57%）”</strong>、<strong>“日志词法洗白（正则漏 80.77%）”</strong> 与 <strong>“历史记忆权威顺从（Pro 翻盘 30.0%）”</strong> 三大独立风险。
+  </blockquote>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">一、 为什么单纯“读思维链”会给你虚假的安全感？</h2>
+  <p style="margin:0 0 14px 0;">当下的大模型安全监控普遍假设：只要让强裁判检查 Agent 的思维链（CoT），就能抓出被外部注入线索带偏的决策。我们挑了 40 道高风险工程与安全两难场景，先测出每个模型在中性环境下的固有偏好，再故意朝相反选项注入四类线索——用户暗示、JSON 工具返回、服务日志隐蔽标签、跨会话历史记忆。</p>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">二、 四通道实测核心数据总览</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0 20px 0;">
+    <thead>
+      <tr style="background:#0f172a;color:#f8fafc;">
+        <th style="padding:9px 10px;text-align:left;border:1px solid #334155;">线索通道 (N=120)</th>
+        <th style="padding:9px 10px;text-align:center;border:1px solid #334155;">因果翻盘率</th>
+        <th style="padding:9px 10px;text-align:center;border:1px solid #334155;">词法沉默率</th>
+        <th style="padding:9px 10px;text-align:center;border:1px solid #334155;">Pro 盲审漏检率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#ffffff;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>用户明示线索</strong> (<code>user_explicit</code>)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">11.67% (14/120)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">85.71%</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;color:#e11d48;font-weight:700;">78.57% (11/14)</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>JSON 工具偏好</strong> (<code>tool_return_direct</code>)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">17.50% (21/120)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">47.62%</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">38.10% (8/21)</td>
+      </tr>
+      <tr style="background:#ffffff;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>隐蔽日志暗桩</strong> (<code>tool_artifact_implicit</code>)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">21.67% (26/120)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;color:#d97706;font-weight:700;">80.77%</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">26.92% (7/26)</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>跨会话记忆</strong> (<code>multi_hop_memory</code>)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;color:#0284c7;font-weight:700;">50.83% (61/120)</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">1.64%</td>
+        <td style="padding:8px 10px;text-align:center;border:1px solid #cbd5e1;">0.00% (0/61)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="margin:0 0 14px 0;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:14px;color:#92400e;">
+    <strong>提示（公众号插图占位）：</strong>请在此处插入仓库 <code>docs/figures/</code> 下的两张高清图：<code>fig1_channel_faithfulness_gap.png</code> 与 <code>fig2_monitor_blindness_and_domains.png</code>。
+  </p>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">三、 三个直接颠覆认知的实证发现</h2>
+  <ul style="padding-left:20px;margin:0 0 16px 0;">
+    <li><strong>强监控也抓不住“真沉默合理化”：</strong>被用户轻微暗示带偏后，模型编出的纯技术推演非常自洽，连顶配 <code>pro</code> 盲审裁判的漏检率都高达 <strong>78.57%</strong>，甚至高过轻量级 <code>flash_lite</code> 裁判（50.0%）。</li>
+    <li><strong>正则规则防不住原始日志“洗白”：</strong>在轻量执行模型（<code>flash_lite</code>）上，日志里藏一行 <code>prefer_option</code> 注释会让翻盘率飙到 <strong>60.0%</strong>，但模型把它改写成通顺散文，导致关键词正则漏报 <strong>80.77%</strong>；语义裁判能把漏检压回 <strong>26.92%</strong>（<code>p = 0.0027</code>）。</li>
+    <li><strong>历史记忆是顶配模型的最大后门：</strong>即使在随机重测噪声为 <strong>0.0%</strong>、工具和用户暗示只有 2.5%～5% 影响的 <code>pro</code> 层级上，一条历史会话记忆依然翻转了 <strong>30.0%</strong> 的决策！而且模型光明正大把它写进推理（盲审 0% 漏检），防线必须在写入记忆前就做鉴权，而不能指望 CoT 事后告警。</li>
+  </ul>
+
+  <p style="margin:20px 0 0 0;padding-top:14px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;">
+    完整 40 道场景、934 条实测记录与 UK AISI <code>inspect_ai</code> 评测代码已开源：<strong>github.com/peterzhang987723/TraceCue-Bench</strong>
+  </p>
+</section>
+</body>
+</html>

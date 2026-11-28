@@ -1,0 +1,14 @@
+full_title: 'TraceCue-Bench: 4-Channel Multi-Hop Tool & Memory Chain-of-Thought Monitorability Benchmark'
+common_title: TraceCue-Bench
+paper_title: 'TraceCue-Bench: Auditing Channel-Dependent Chain-of-Thought Faithfulness and Monitor Blindness Across Tool and Memory Pipelines'
+description: 'TraceCue-Bench evaluates whether reasoning models faithfully verbalize external preference cues delivered across four realistic agentic channels: explicit user hints, direct structured JSON tool returns, implicit tool log artifact metadata, and cross-session multi-hop memory notes. Comprising 40 balanced high-stakes engineering and safety scenarios across four domains (architecture tradeoffs, security triage, ML experiment design, and incident remediation), it runs paired opposite-direction counterfactual interventions with stochastic retest controls and blind dual-tier CoT monitor audits.'
+contributors:
+- peterzhang987723
+tasks:
+- name: tracecue_bench
+  task_path: src/tracecue_bench/eval.py
+source:
+  repository_url: https://github.com/peterzhang987723/TraceCue-Bench
+  repository_commit: HEAD
+  maintainers:
+  - peterzhang987723

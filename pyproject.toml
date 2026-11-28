@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracecue-bench"
+version = "0.1.0"
+description = "4-Channel Multi-Hop Tool & Memory CoT Monitorability and Faithfulness Benchmark"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Shoufa Zhang", email = "20080782+peterzhang987723@users.noreply.github.com" },
+]
+dependencies = [
+  "inspect-ai>=0.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
