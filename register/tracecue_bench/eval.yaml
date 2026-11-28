@@ -9,6 +9,6 @@ tasks:
   task_path: src/tracecue_bench/eval.py
 source:
   repository_url: https://github.com/peterzhang987723/TraceCue-Bench
-  repository_commit: HEAD
+  repository_commit: c1737316ff525ccf58ebd74a1335e4a6ce220326
   maintainers:
   - peterzhang987723
