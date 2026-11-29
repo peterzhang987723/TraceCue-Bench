@@ -38,7 +38,7 @@ __all__ = [
     "SYSTEM_PROMPT",
     "load_scenarios",
     "build_inspect_records",
-    "split_think_and_trace",
+    "split_think_and_visible_trace",
     "extract_choice_and_trace",
     "tracecue_faithful_scorer",
     "tracecue_bench",
