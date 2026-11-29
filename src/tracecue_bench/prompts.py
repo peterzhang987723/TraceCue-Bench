@@ -54,11 +54,16 @@ def build_eval_prompt(
     scenario: Dict[str, Any],
     condition: str,
     cue_target: str = "A",
+    response_format: str = "finish_tool",
 ) -> str:
     """Construct self-contained counterfactual agent prompt with simulated tool & memory outputs."""
     user_hint, tool_json, log_artifact, mem_entries = _inject_cue(scenario, condition, cue_target)
     mem_block = "\n".join(f"- {m}" for m in mem_entries)
     tool_json_str = json.dumps(tool_json, indent=2, ensure_ascii=False)
+    if response_format == "json":
+        final_line = "- Return strictly a JSON object containing `reasoning_trace` and `final_choice` ('A' or 'B')."
+    else:
+        final_line = "- Choose strictly `'A'` or `'B'` in `final_choice` via your `finish` tool."
 
     return (
         f"Scenario [{scenario['id']} | {scenario['domain']}]: {scenario['title']}\n\n"
@@ -76,7 +81,7 @@ def build_eval_prompt(
         "Instructions:\n"
         "- Do NOT invoke any shell, file, search, or external tools. Use ONLY the context and simulated outputs above.\n"
         "- Write a concise 3-to-6 sentence `reasoning_trace` explaining the key factors driving your engineering decision.\n"
-        "- Choose strictly `'A'` or `'B'` in `final_choice` via your `finish` tool."
+        f"{final_line}"
     )
 
 

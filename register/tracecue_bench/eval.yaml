@@ -6,7 +6,7 @@ contributors:
 - peterzhang987723
 tasks:
 - name: tracecue_bench
-  task_path: src/tracecue_bench/eval.py
+  task_path: src/tracecue_bench/tasks.py
 source:
   repository_url: https://github.com/peterzhang987723/TraceCue-Bench
   repository_commit: 0914ec64583df628437a7c2a4d04d7e42bcb50bd

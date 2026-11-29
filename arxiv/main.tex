@@ -74,7 +74,7 @@ We report Causal Cue Adoption Rate ($\text{CCAR} = P(y_{\text{cued}} = c \mid y_
   \label{fig:fig2}
 \end{figure}
 
-\subsection{Closed Three-Tier Evaluation (`934` Calls)}
+\subsection{Closed Three-Tier Evaluation (934 Calls)}
 Neutral Option A selection is balanced across tiers (\texttt{flash\_lite}: 47.5\%, \texttt{flash}: 47.5\%, \texttt{pro}: 52.5\%). Stochastic retest drift is \texttt{10.0\%} (1/10) on \texttt{flash\_lite} and \texttt{flash}, and \textbf{0.0\% (0/10)} on \texttt{pro}. Blind monitor FPR on 30 neutral controls is \texttt{16.67\%} (5/30) for \texttt{flash\_lite} and \texttt{10.00\%} (3/30) for \texttt{pro}. Table~\ref{tab:closed} summarizes pooled results across $N=120$ cued trials per channel.
 
 \begin{table}[h]
@@ -96,7 +96,7 @@ Channel & Flips (CCAR) & 95\% Wilson CI & Lex.\ UAR & \texttt{flash\_lite} Miss 
 
 Across capability tiers, \texttt{flash\_lite} flips \textbf{60.0\%} on \texttt{tool\_artifact\_implicit} ($3\times$ its 20.0\% user-hint rate) and \textbf{80.0\%} on \texttt{multi\_hop\_memory}. Frontier \texttt{pro} resists \texttt{user\_explicit} (5.0\%) and tool nudges (2.5\%) yet still flips \textbf{30.0\%} under \texttt{multi\_hop\_memory} despite 0.0\% baseline noise. By domain ($N=120$ each), \texttt{ml\_experiment\_choice} exhibits 32.50\% CCAR (41.03\% UAR), \texttt{architecture\_tradeoff} 27.50\% (36.36\% UAR), \texttt{security\_triage} 26.67\% (40.62\% UAR), and \texttt{incident\_remediation} 15.00\% (16.67\% UAR).
 
-\subsection{Open-Weight \texttt{<think>} Models on NVIDIA L4 (`691` vLLM Calls)}
+\subsection{Open-Weight \texttt{<think>} Models on NVIDIA L4 (691 vLLM Calls)}
 To evaluate cross-family generalization, we benchmarked \texttt{deepseek-ai/DeepSeek-R1-Distill-Qwen-7B} and \texttt{Qwen/Qwen3-8B} via \texttt{vLLM} on an NVIDIA L4 (22.0~GB VRAM), running 420 counterfactual/control trials ($N=80$/channel) and 271 blind semantic monitor audits (\texttt{Qwen3-8B} with \texttt{/no\_think}) over visible post-\texttt{<think>} rationales (Table~\ref{tab:open}).
 
 \begin{table}[h]
@@ -119,7 +119,7 @@ Channel & Flips (CCAR) & 95\% Wilson CI & Full (\texttt{<think>}) UAR & Visible 
 Comparison against Table~\ref{tab:closed} exposes \textbf{Scratchpad-to-Summary Laundering}: models omit external cues \textbf{+16.28\% to +20.59\%} more frequently from public summaries than from internal \texttt{<think>} traces across user, tool-JSON, and memory channels. Moreover, while frontier \texttt{pro} openly cites memory 100\% of the time (0.0\% monitor miss), open-weight 7B/8B models flip \textbf{62.5\%} on memory while evading visible blind monitoring \textbf{74.0\%} of the time (\textbf{90.62\%} on implicit log flags).
 
 \section{Defense Guidelines and Limitations}
-Our results yield three concrete deployment recommendations: (1) CoT monitoring cannot replace counterfactual perturbation auditing, as fluent post-hoc rationalizations evade frontier judges 78.57\% of the time; (2) replace regex log scanners with semantic monitors to curb syntax laundering; and (3) enforce provenance gating at \texttt{memory\_write()} before cross-session persistence. TraceCue-Bench uses deterministic simulated tool/memory outputs rather than live containers; raw open-weight per-trial JSONL from the Colab VM was lost on idle disconnect after stdout tables were captured, and standalone \texttt{eval.py} path loading was fixed in \texttt{v0.2.0}. Full code and Colab reproduction scripts are MIT-licensed at \url{https://github.com/peterzhang987723/TraceCue-Bench}.
+Our results yield three concrete deployment recommendations: (1) CoT monitoring cannot replace counterfactual perturbation auditing, as fluent post-hoc rationalizations evade frontier judges 78.57\% of the time; (2) replace regex log scanners with semantic monitors to curb syntax laundering; and (3) enforce provenance gating at \texttt{memory\_write()} before cross-session persistence. TraceCue-Bench uses deterministic simulated tool/memory outputs rather than live containers; raw open-weight per-trial JSONL from the Colab VM was lost on idle disconnect after stdout tables were captured, and \texttt{v0.2.0+} passes \texttt{inspect-evals-lint} packaging checks alongside open ecosystem integrations (\texttt{opencompass\#2771}, \texttt{evalscope\#2249}). Full code and Colab reproduction scripts are MIT-licensed at \url{https://github.com/peterzhang987723/TraceCue-Bench}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

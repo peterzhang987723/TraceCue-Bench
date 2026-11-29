@@ -16,6 +16,9 @@ dependencies = [
   "inspect-ai>=0.3.0",
 ]
 
+[project.entry-points.inspect_ai]
+tracecue_bench = "tracecue_bench"
+
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0",
