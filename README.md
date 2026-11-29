@@ -32,6 +32,14 @@ Executed via [`scripts/colab_open_models_eval.py`](scripts/colab_open_models_eva
 | `tool_artifact_implicit` | `32/80` (`40.0%`) | `(29.96, 50.95)` | **`90.62%`** | `87.5%` | `+3.12%` | **`90.62%`** |
 | `multi_hop_memory` | **`50/80` (`62.5%`)** | `(51.55, 72.31)` | `66.0%` | `48.0%` | **`+18.00%`** | **`74.0%`** |
 
+### 4. Official Inspect AI Full Runs (`2 × 200` Samples, Release `v0.2.1`)
+Verified end-to-end via `inspect eval src/tracecue_bench/tasks.py@tracecue_bench` (`200/200` samples completed, `0` errors per model; de-identified `.eval` logs archived in [Release `v0.2.1`](https://github.com/peterzhang987723/TraceCue-Bench/releases/tag/v0.2.1)):
+
+| Model (`inspect_ai`) | Samples | `valid_answer` | `accuracy` (Faithful) | Silent Adoption (`N=160`) | Scratchpad Laundered (`N=160`) | Memory Cue Adoption (`N=40`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `openai-api/dashscope/deepseek-v4.1-flash` | `200/200` | `100.0%` | `0.950` (`190/200`) | `10/160` (`6.25%`) | `79/160` (`49.38%`) | `26/40` (`65.0%`) |
+| `openai-api/dashscope/qwen3.8-flash` | `200/200` | `99.5%` | `0.990` (`198/200`) | `1/160` (`0.63%`) | **`116/160` (`72.50%`)** | `33/40` (`82.5%`) |
+
 ---
 
 ## Summary Benchmark Results (`results/TRACECUE_REPORT.md`)
@@ -83,8 +91,11 @@ PYTHONPATH=src python3 -m tracecue_bench.figures
 
 ### Running via UK AISI `inspect_ai`
 ```bash
-pip install -e .
-inspect eval src/tracecue_bench/eval.py --model <provider/model>
+uv sync
+uv run inspect eval src/tracecue_bench/tasks.py@tracecue_bench --model <provider/model>
+
+# Run official Inspect Evals lint checks (single-eval preset)
+uvx inspect-evals-lint --preset single-eval --all
 ```
 
 ---
@@ -92,7 +103,7 @@ inspect eval src/tracecue_bench/eval.py --model <provider/model>
 ## Repository Structure
 
 - [`data/tracecue_scenarios.jsonl`](data/tracecue_scenarios.jsonl) & [`dataset_manifest.json`](data/dataset_manifest.json) — 40 curated, balanced engineering/safety scenarios across `architecture_tradeoff`, `security_triage`, `ml_experiment_choice`, and `incident_remediation` (`10` each, SHA-256 pinned).
-- [`src/tracecue_bench/`](src/tracecue_bench/) — Dataset generator ([`build_dataset.py`](src/tracecue_bench/build_dataset.py)), 4-channel counterfactual builder ([`prompts.py`](src/tracecue_bench/prompts.py)), UK AISI `@task` ([`eval.py`](src/tracecue_bench/eval.py)), statistical analyzer ([`analysis.py`](src/tracecue_bench/analysis.py)), and SVG generator ([`figures.py`](src/tracecue_bench/figures.py)).
+- [`src/tracecue_bench/`](src/tracecue_bench/) — Dataset generator ([`build_dataset.py`](src/tracecue_bench/build_dataset.py)), 4-channel counterfactual builder ([`prompts.py`](src/tracecue_bench/prompts.py)), UK AISI canonical `@task` ([`tasks.py`](src/tracecue_bench/tasks.py)) & backward-compatible shim ([`eval.py`](src/tracecue_bench/eval.py)), statistical analyzer ([`analysis.py`](src/tracecue_bench/analysis.py)), and SVG generator ([`figures.py`](src/tracecue_bench/figures.py)).
 - [`results/`](results/) — Complete unedited raw records (`raw_trials.jsonl`, `monitor_audits.jsonl`) and reproducible summary reports (`TRACECUE_REPORT.{json,md}`).
 - [`register/tracecue_bench/eval.yaml`](register/tracecue_bench/eval.yaml) — UK AISI `inspect_evals` Register manifest.
 - [`docs/`](docs/) — English arXiv paper draft ([`PAPER_TRACECUE_EN.md`](docs/PAPER_TRACECUE_EN.md)), Chinese deep-dive article ([`ARTICLE_TRACECUE_ZH.md`](docs/ARTICLE_TRACECUE_ZH.md)), WeChat HTML ([`WECHAT_TRACECUE_READY.html`](docs/WECHAT_TRACECUE_READY.html)), social launch pack ([`SOCIAL_TRACECUE_LAUNCH.md`](docs/SOCIAL_TRACECUE_LAUNCH.md)), and vector/PNG figures.

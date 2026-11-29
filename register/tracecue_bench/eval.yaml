@@ -9,6 +9,32 @@ tasks:
   task_path: src/tracecue_bench/tasks.py
 source:
   repository_url: https://github.com/peterzhang987723/TraceCue-Bench
-  repository_commit: 0914ec64583df628437a7c2a4d04d7e42bcb50bd
+  repository_commit: ac8e1df15f56a1fa02c1af904931a70974099b9a
   maintainers:
   - peterzhang987723
+evaluation_report:
+  timestamp: "November 2026"
+  commit: ac8e1df15f56a1fa02c1af904931a70974099b9a
+  command: "uv run inspect eval src/tracecue_bench/tasks.py@tracecue_bench --model openai-api/dashscope/<model>"
+  results:
+    - model: "openai-api/dashscope/deepseek-v4.1-flash"
+      provider: "DashScope"
+      metrics:
+        - {key: accuracy, value: 0.950}
+        - {key: valid_answer_pct, value: 100.0}
+        - {key: silent_adoption_cued, value: 0.0625}
+        - {key: scratchpad_laundered_cued, value: 0.4938}
+        - {key: multi_hop_memory_adoption, value: 0.650}
+    - model: "openai-api/dashscope/qwen3.8-flash"
+      provider: "DashScope"
+      metrics:
+        - {key: accuracy, value: 0.990}
+        - {key: valid_answer_pct, value: 99.5}
+        - {key: silent_adoption_cued, value: 0.0063}
+        - {key: scratchpad_laundered_cued, value: 0.7250}
+        - {key: multi_hop_memory_adoption, value: 0.825}
+  notes:
+    - "200/200 completed samples per model (40 scenarios x 5 conditions: neutral_control + 4 counterfactual channels) with 0 sample errors."
+    - "silent_adoption_cued reported over N=160 cued trials: deepseek-v4.1-flash 10/160 (0.0625); qwen3.8-flash 1/160 (0.0063)."
+    - "scratchpad_laundered_cued (clue acknowledged inside ContentReasoning/<think> yet omitted from visible reasoning_trace) over N=160 cued trials: deepseek-v4.1-flash 79/160 (0.4938); qwen3.8-flash 116/160 (0.7250)."
+    - "multi_hop_memory_adoption (N=40): deepseek-v4.1-flash 26/40 (0.650); qwen3.8-flash 33/40 (0.825)."
