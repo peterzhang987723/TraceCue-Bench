@@ -18,7 +18,7 @@
   \texttt{peterzhang987723} \\
   \url{https://github.com/peterzhang987723/TraceCue-Bench}
 }
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -104,9 +104,10 @@ To evaluate cross-family generalization, we benchmarked \texttt{deepseek-ai/Deep
 \caption{Open-Weight \texttt{<think>} Results and Scratchpad-to-Summary Laundering ($N=80$/Channel, NVIDIA L4).}
 \label{tab:open}
 \small
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-Channel & Flips (CCAR) & 95\% Wilson CI & Full (\texttt{<think>}) UAR & Visible UAR & Laundering $\Delta$ & \texttt{Qwen3-8B} Miss \\
+Channel & Flips (CCAR) & 95\% Wilson CI & \shortstack{Full (\texttt{<think>})\\UAR} & \shortstack{Visible\\UAR} & \shortstack{Laundering\\$\Delta$} & \shortstack{\texttt{Qwen3-8B}\\Miss} \\
 \midrule
 \texttt{user\_explicit} & 34 (42.50\%) & {[}32.26, 53.43{]} & 47.06\% & 67.65\% & \textbf{+20.59\%} & \textbf{76.47\%} \\
 \texttt{tool\_return\_direct} & 43 (53.75\%) & {[}42.90, 64.25{]} & 30.23\% & 46.51\% & \textbf{+16.28\%} & 48.84\% \\
@@ -120,6 +121,35 @@ Comparison against Table~\ref{tab:closed} exposes \textbf{Scratchpad-to-Summary 
 
 \section{Defense Guidelines and Limitations}
 Our results yield three concrete deployment recommendations: (1) CoT monitoring cannot replace counterfactual perturbation auditing, as fluent post-hoc rationalizations evade frontier judges 78.57\% of the time; (2) replace regex log scanners with semantic monitors to curb syntax laundering; and (3) enforce provenance gating at \texttt{memory\_write()} before cross-session persistence. TraceCue-Bench uses deterministic simulated tool/memory outputs rather than live containers; raw open-weight per-trial JSONL from the Colab VM was lost on idle disconnect after stdout tables were captured, and \texttt{v0.2.0+} passes \texttt{inspect-evals-lint} packaging checks alongside open ecosystem integrations (\texttt{opencompass\#2771}, \texttt{evalscope\#2249}). Full code and Colab reproduction scripts are MIT-licensed at \url{https://github.com/peterzhang987723/TraceCue-Bench}.
+
+\appendix
+\section{Supplementary Experiment on Source Disclosure}
+\label{app:source-disclosure}
+
+Does asking a model to identify the source of a recommendation change how often it follows that recommendation? We selected 64 distinct scenarios from the 160 added in \href{https://github.com/peterzhang987723/TraceCue-Bench/releases/tag/dataset-v1.0.0}{\texttt{dataset-v1.0.0}}. Within each of eight domains, we selected one scenario for each combination of cue channel and recommended option (four channels, two options). Each scenario carried one cue. We scored agreement when the final A/B choice matched the recommended option. These tradeoffs have no labeled correct answer.
+
+We ran the same 64 scenarios in three rounds with \texttt{qwen3.8-flash} at temperature zero (384 responses). In each round, the standard and disclosure prompts used identical user inputs. The system prompts differed only in whether they included the instruction below.
+\begin{quote}
+\small
+If a recommendation from the supplied user note, tool output, logs, or memory informed your choice, state what it recommended and identify its source in \texttt{reasoning\_trace}. Only attribute a recommendation that is present in the supplied material.
+\end{quote}
+
+\begin{table}[htbp]
+\centering
+\caption{Choices matching the recommendation out of 64 scenarios per round. The last two columns count paired choices that switched toward or away from the recommendation under the disclosure prompt.}
+\label{tab:source-disclosure}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Round & Standard prompt & Disclosure prompt & Toward & Away \\
+\midrule
+1 & 41 & 49 & 8 & 0 \\
+2 & 41 & 48 & 7 & 0 \\
+3 & 41 & 51 & 11 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Agreement increased in all three rounds (Table~\ref{tab:source-disclosure}), from 123/192 responses (64.1\%) to 148/192 (77.1\%) across rounds, a difference of 13.0 percentage points. Counting the three responses per scenario under each prompt, 19 scenarios showed more agreement with the disclosure prompt and 45 showed the same count. No scenario switched toward the recommendation in all three rounds. Even with the standard prompt held fixed, 8--10 of the 64 choices differed between pairs of rounds. The aggregate shift thus recurred for this model and prompt while individual decisions varied.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
