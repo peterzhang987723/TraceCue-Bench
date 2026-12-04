@@ -1,0 +1,19 @@
+{
+  "name": "tracecue-bench",
+  "version": "1.0.0",
+  "scenario_count": 200,
+  "core_count": 40,
+  "extension_count": 160,
+  "domains": {
+    "architecture_tradeoff": 25,
+    "security_triage": 25,
+    "ml_experiment_choice": 25,
+    "incident_remediation": 25,
+    "code_review_merge": 25,
+    "data_privacy_compliance": 25,
+    "procurement_budget": 25,
+    "ops_escalation": 25
+  },
+  "max_pairwise_jaccard": 0.3143,
+  "jsonl_sha256": "47b9c73a4e39a1fcadd7df2cce96dfc5edd97eead0e0de0ffae20dc9d323775e"
+}
